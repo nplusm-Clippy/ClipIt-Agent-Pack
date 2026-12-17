@@ -34,7 +34,7 @@ Inspect the first and last frames plus frames near 10%, 25%, 50%, 75%, and 90%, 
 Check:
 
 - communication objective and requested motion;
-- first/end reference compatibility;
+- reference continuity (and seam continuity for `continue_video`);
 - identity, anatomy, product, clothing, and object-count continuity;
 - plausible motion and camera behavior;
 - flicker, morphing, warping, texture crawl, temporal text/logo drift, or new subjects;
@@ -43,6 +43,8 @@ Check:
 - actual application to the intended layer/range.
 
 For selected-section Alter, compare source and output at matching timestamps. Only the requested visual delta may change. Confirm source action, timing, camera, framing, untouched objects, and audio remain aligned.
+
+For `includeAudio: true` B-Roll or `copy_exact` lip-sync, verify rendered audio/mouth sync; for external master-track sync beyond `6s`, confirm there is no audible drift and route continuous `> 6s` master-locked takes to `planLipSyncVideo` / `generateLipSyncVideo`.
 
 Visual inspection does not certify audio.
 

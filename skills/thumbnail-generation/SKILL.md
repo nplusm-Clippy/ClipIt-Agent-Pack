@@ -1,12 +1,12 @@
 ---
 name: clipper-thumbnail-generation
-description: Plan, generate, inspect, and attach ClipIt thumbnails through the current GPT Image 2 create/edit pipeline. Use for clip-based or standalone thumbnails, exact short visible text, brand/reference composition, and destination crop-safe image work.
+description: Plan, generate, inspect, and attach ClipIt thumbnails through the current Meta Muse Image 2 create and edit pipeline. Use for clip-based or standalone thumbnails, exact short visible text, native @ImageN reference composition, and destination crop-safe image work.
 license: MIT
 metadata:
   version: "2.0.0"
-  tags: [Video, ClipIt, Thumbnail, AI, Image Generation, GPT Image 2]
+  tags: [Video, ClipIt, Thumbnail, AI, Image Generation, Meta Muse Image 2]
   hermes:
-    tags: [Video, ClipIt, Thumbnail, AI, Image Generation, GPT Image 2]
+    tags: [Video, ClipIt, Thumbnail, AI, Image Generation, Meta Muse Image 2]
     requires_toolsets: [terminal]
 ---
 
@@ -23,7 +23,7 @@ Use this skill when the user wants to:
 - Generate a standalone thumbnail from a text prompt
 - Get a specific style, mood, or text overlay on their thumbnail
 
-ClipIt currently routes thumbnail create/edit work through GPT Image 2. With a clip ID, the current thumbnail can remain an authoritative edit reference; without one, the request is a create operation. Plan/preflight every generation and use the live estimate rather than a remembered price.
+ClipIt currently routes thumbnail create and edit work through **Meta Muse Image 2** (`meta/muse-image-2` and `meta/muse-image-2/edit`) at a **single flat-rate tier** (regardless of `2K` vs. `4K`; legacy `quality` is deprecated). Supports any positive integer `W:H` aspect ratio from `1:4` through `4:1`, explicit `imageSize` (`--width` / `--height`), and up to 10 native `@ImageN` references via the live tool. With a clip ID, the current thumbnail can remain an authoritative edit reference; without one, the request is a create operation. Plan/preflight every generation and use the live estimate rather than a remembered price.
 
 ## Quick Reference
 
@@ -42,7 +42,7 @@ ClipIt currently routes thumbnail create/edit work through GPT Image 2. With a c
 **Steps:**
 1. Read the clip, creator style when relevant, current thumbnail, destination aspect, and crop-safe needs.
 2. Choose create or edit mode. If the current thumbnail/frame owns identity or composition, keep `useExistingThumbnail` enabled and state one requested delta plus invariants.
-3. Write the GPT Image 2 prompt in the shared provider order; map every reference to one role.
+3. Write the Meta Muse Image 2 prompt in the shared provider order; map every reference to one role using native `@Image1`, `@Image2`, ... tags when editing or compositing.
 4. Describe the live tool, preflight, set an approved cap, and generate once.
 5. Save the job/thumbnail IDs, inspect the actual image, and confirm it is linked to the intended clip when requested.
 
@@ -52,7 +52,7 @@ ClipIt currently routes thumbnail create/edit work through GPT Image 2. With a c
 - Describe one focal hierarchy and destination crop-safe placement.
 - Put required visible text in exact quotes with placement and contrast.
 - For a real person/product/logo edit, list identity and layout invariants explicitly.
-- Keep resolution and quality in API fields; do not replace them with “high quality” prose.
+- Keep `resolution`, `aspectRatio`, and `imageSize` in API fields; do not put `seed`, `quality`, `mask`, or `negative_prompt` control labels in prose.
 
 **Example:**
 ```bash
@@ -67,7 +67,6 @@ Exact visible text: "INSANE PLAY" in large high-contrast type on the right, spel
 Avoid: identity drift, extra people, altered hands or teeth, duplicate text, logos, watermarks, and clutter.' \
   --aspect-ratio 16:9 \
   --resolution 4K \
-  --quality high \
   --use-existing-thumbnail \
   --wait
 ```
@@ -84,7 +83,7 @@ Avoid: identity drift, extra people, altered hands or teeth, duplicate text, log
 ## Pitfalls
 
 - **No remembered prices.** Use the current plan/preflight for aspect, resolution, quality, and account.
-- **Aspect ratio matters.** YouTube thumbnails should be `16:9`, TikTok profile images `1:1`. Default is `16:9`.
+- **Aspect ratio matters.** YouTube thumbnails should be `16:9`, TikTok/vertical `9:16`, square `1:1`; any positive integer `W:H` from `1:4` to `4:1` (or explicit `--width` and `--height`) is accepted. Default is `16:9`.
 - **Exact text needs inspection.** Keep it short, quote it verbatim, and reject spelling/casing/layout drift.
 - **Preserve identity.** A provider success does not prove a referenced real person, product, or logo stayed accurate.
 - **Resume, do not duplicate.** Query the returned job before starting a replacement after timeout.

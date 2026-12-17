@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "packVersion": "3.1.1",
+  "packVersion": "3.2.0",
   "platformContractVersion": "2026-09-16",
   "nativePlugin": {
     "id": "clipit",
-    "version": "3.1.1",
+    "version": "3.2.0",
     "testedHermesRelease": "v2026.9.14",
     "testedHermesCommit": "345cd2b057a452236de401d3534b8502a7465e8d",
     "minimumHermesRuntime": "0.21.3",
@@ -12,7 +12,7 @@
   },
   "minimumCliVersion": "0.3.1",
   "capabilityContractVersion": "clipit-agent-capabilities.v1",
-  "mediaPromptingContract": "media-prompting-contract.v2",
+  "mediaPromptingContract": "media-prompting-contract.v3",
   "alwaysInstall": [
     "clipit-operator"
   ],
@@ -37,16 +37,26 @@
     {"id": "machine-payments", "path": "clipper/machine-payments", "category": "account"}
   ],
   "mediaModels": {
-    "thumbnailAndStillImage": "openai/gpt-image-2",
-    "brollImageToVideo": "minimax/h3-max/image-to-video",
-    "selectedSectionAlter": "google/gemini-omni-flash/v1.1/edit",
-    "voiceover": "google/gemini-3.1-flash-tts",
-    "music": "minimax/music-2.6"
+    "thumbnailAndStillImage": "meta/muse-image-2",
+    "imageEdit": "meta/muse-image-2/edit",
+    "brollTextToVideo": "meta/muse-video-2/text-to-video",
+    "brollImageToVideo": "meta/muse-video-2/image-to-video",
+    "brollReferenceToVideo": "meta/muse-video-2/reference-to-video",
+    "brollContinueVideo": "meta/muse-video-2/continue-video",
+    "selectedSectionAlter": "meta/muse-video-2/video-to-video",
+    "lipSyncFallback": "minimax/h3-max/lip-sync/image-to-video",
+    "voiceover": "google/gemini-3.8-flash-tts",
+    "music": "google/lyria-4"
   },
   "mediaProviders": {
-    "thumbnailAndStillImage": "replicate",
+    "thumbnailAndStillImage": "fal",
+    "imageEdit": "fal",
+    "brollTextToVideo": "fal",
     "brollImageToVideo": "fal",
+    "brollReferenceToVideo": "fal",
+    "brollContinueVideo": "fal",
     "selectedSectionAlter": "fal",
+    "lipSyncFallback": "fal",
     "voiceover": "replicate",
     "music": "replicate"
   },

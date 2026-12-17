@@ -1,14 +1,14 @@
 # Media Prompting Contract
 
-Contract version: `media-prompting-contract.v2`.
+Contract version: `media-prompting-contract.v3`.
 
 ClipIt owns provider selection, credentials, routing, and current capability controls. The agent supplies a typed creative intent through the live ClipIt tool schema; it does not call a remembered provider endpoint or invent a model option.
 
 Before paid generation:
 
 1. Name the asset purpose, destination, time range, and current source-of-truth media.
-2. Choose create, edit, animate, voiceover, or music mode.
-3. Map every reference to one role.
+2. Choose the exact route from the matrix below (create, edit, T2V, I2V, R2V, continue, Alter V2V, lip-sync fallback, voiceover, or music).
+3. Map every reference to one role using native `@ImageN`, `@VideoN`, or `@AudioN` tags (1-indexed, case-sensitive).
 4. Name identity, product, logo, text, composition, timing, and audio invariants.
 5. Keep provider prompt, provider controls, timeline placement, and mix controls separate.
 6. Describe the live tool, plan/preflight, set a spend cap, and obtain confirmation.
@@ -16,22 +16,39 @@ Before paid generation:
 
 Never invent a reference URL, brand asset, quote, voice identity, capability, price, or approval.
 
-## GPT Image 2: thumbnails and source stills
+## Routing matrix
 
-Current route: `openai/gpt-image-2` on Replicate through ClipIt.
+| Need | Route | Tool / endpoint hint |
+| --- | --- | --- |
+| Still image or thumbnail from scratch | `meta/muse-image-2` (fal) | `generateImage`, `generateThumbnails`, `createThumbnail` |
+| Edit or composite existing image(s) (up to 10 `@ImageN`) | `meta/muse-image-2/edit` (fal) | Same tools with existing thumbnail or reference image(s) |
+| New video scene without exact frame-1 lock (`4–30s`) | `meta/muse-video-2/text-to-video` (fal) | `planBRoll(mode="text_to_video")` — no still fee |
+| Animate an exact frame-1 still (`4–30s`) | `meta/muse-video-2/image-to-video` (fal) | `planBRoll(mode="single_image")` |
+| Consistent subject/style/two-frame transition, or default lip-sync (`4–30s`) | `meta/muse-video-2/reference-to-video` (fal) | `planBRoll(mode="reference_to_video")` |
+| Extend an existing video (`4–30s` new + `4–30s` context tail) | `meta/muse-video-2/continue-video` (fal) | `planContinueVideo` / `generateContinueVideo` |
+| Edit a clip section or standalone video asset (`4–30s`) | `meta/muse-video-2/video-to-video` (fal) | `planVideoAlter` / `generateVideoAlter` |
+| Continuous `> 6s` take locked verbatim to an unedited external master audio file | `minimax/h3-max/lip-sync/image-to-video` (fal) | `planLipSyncVideo` / `generateLipSyncVideo` (narrow fallback only) |
+| Spoken voiceover | `google/gemini-3.8-flash-tts` (Replicate) | `planVoiceover` / `generateVoiceover` |
+| Music bed or song | `google/lyria-4` (Replicate) | `planMusicBed` / `generateMusicBed` |
 
-Choose one mode:
+`start_end_frame` is deprecated and rejected for new requests. Use `reference_to_video` with `@Image1` (opening) and `@Image2` (closing) instead.
 
-- Create: no supplied image controls identity or layout.
-- Edit: a supplied frame/image controls identity, product, logo, composition, or layout.
-- Composite: each reference receives one explicit role.
+## Meta Muse Image 2: thumbnails, stills, and edits
+
+Current routes: `meta/muse-image-2` (create) and `meta/muse-image-2/edit` (edit/composite, up to 10 `@ImageN` references) on fal through ClipIt.
+
+- Single flat-rate quality tier regardless of resolution (`2K` or `4K`) or legacy `quality` flags (deprecated).
+- Supports any positive integer `W:H` aspect ratio from `1:4` through `4:1`, or explicit `imageSize` (`width` and `height` in pixels). Pass `preserveInputDimensions: true` on edits when matching the source frame size matters.
+- Use native `@Image1`, `@Image2`, ... tags directly in prose when referencing supplied images (verified tighter identity lock than prose-only references).
+- Quote required visible text verbatim and keep it short. Specify placement, hierarchy, and contrast.
+- Never put `seed`, `quality`, `mask`, `aspect_ratio`, `resolution`, or `negative_prompt` control labels in prompt prose.
 
 Prompt order:
 
 ```text
 Intended use and mode:
 Primary request:
-Reference map:
+Reference map (@Image1 = ..., @Image2 = ...):
 Subject:
 Scene/background:
 Composition and crop-safe placement:
@@ -43,144 +60,80 @@ Invariants:
 Avoid:
 ```
 
-Rules:
+## Meta Muse Video 2: shared rules
 
-- Use one dominant focal point and explicit relative placement/scale.
-- Quote required visible text exactly and keep it short. Specify placement, hierarchy, and contrast.
-- For an edit, lead with “Change only …” and list the invariants whose drift would make the output unusable.
-- Map references by index and role: “Image 1 = person identity; Image 2 = product; Image 3 = style only.”
-- Keep faces, products, logos, and text inside the destination crop-safe area.
-- Put only likely, high-value failures in Avoid. Do not write a generic negative wall.
-- Aspect, resolution, and quality are API controls, not prompt adjectives.
+All five Muse Video 2 endpoints output **single-tier `720p`, `24 fps`** video (final `1080p` delivery is upscaled on export) with **integer durations from `4` to `30` seconds**. There are no lower or higher generation resolution tiers.
 
-Edit template:
+- Generated B-Roll is **silent by default** (ClipIt strips audio when `includeAudio` is not `true`) so source audio remains authoritative.
+- Opting in with `includeAudio: true` keeps the same per-second video rate (no `2x` audio multiplier).
+- Keep `duration`, `resolution`, `aspect_ratio`, `seed`, `volume`, `ducking`, `fade`, and `negative_prompt` out of prompt prose; pass them as typed tool fields.
+- Supported output aspect ratios: `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`.
 
-```text
-Intended use: <thumbnail or B-Roll still>. Mode: edit.
-Primary request: Change only <one clear delta>.
-Reference map: Image 1 controls <identity/composition>; Image 2 controls <product/style/logo>.
-Preserve unchanged: <face, body, pose, clothing, product geometry, logo, layout, camera, background, existing text as applicable>.
-Composition and crop safety: <destination layout and safe area>.
-Exact text: Replace "<old>" with "<new>"; preserve all other text/layout.
-Avoid: <specific drift, anatomy, duplication, logo, unrelated text, crop failures>.
-```
+### Text-to-video (`meta/muse-video-2/text-to-video`)
 
-## MiniMax H3 Max: B-Roll image-to-video
+Use for brand-new scenes that do not need an exact frame-1 still lock (skips still generation). Prompt cap: `10,000` characters. Describe shot objective, camera behavior, subject action, environment, optional timing beats (up to `30s`), optional dialogue/ambience/SFX (only when `includeAudio: true`), and invariants.
 
-Current provider model: `minimax/h3-max/image-to-video` on fal through ClipIt. The source still owns subject, scene, style, and framing. Prompt motion and time structure; do not redescribe the whole still.
+### Image-to-video (`meta/muse-video-2/image-to-video`)
 
-Prompt order:
+Locks frame 1 from a generated Muse Image 2 still or an existing supplied `startImageAssetId` / `startImageUrl`. Hard prompt cap: **`9,964` characters** (exceeding returns `HTTP 422` at result fetch). Prompt motion and time structure; do not redescribe the static layout already in frame 1. For charts, slides, or UI already in the clip, prefer `useClipVisualReference: true` with `mode="single_image"`.
 
-```text
-Shot objective:
-Camera behavior:
-Subject action:
-Environmental motion:
-Timing beats, only when needed:
-End state, only with an end frame:
-Continuity and identity invariants:
-```
+### Reference-to-video & default lip-sync (`meta/muse-video-2/reference-to-video`)
 
-Rules:
+Use for consistent characters, products, logos, locations, styles, voices, two-frame transitions (replacing `start_end_frame`), and default talking/singing clips.
 
-- Use one coherent camera behavior and one clear subject/environmental action.
-- Prefer physically plausible, restrained motion: breath, eye movement, one hand action, fabric response, slow dolly, controlled pan, stable follow.
-- For real people, preserve face, body proportions, age appearance, skin tone, hair, clothing, and identity. Reduce motion when fidelity is more important than spectacle.
-- Single-image mode ends in a plausible continuation. Start/end mode describes one continuous transformation between compatible frames, not an unrelated cut.
-- Do not direct dialogue, music, sound effects, or ambience. ClipIt discards H3 audio and source audio remains authoritative.
-- Duration, aspect, resolution, and prompt expansion are provider fields, not prose.
-- Default to 5–10 seconds; use 10–15 only for a real multi-beat shot.
+- Accepts up to **20 `@ImageN`** references and up to **5 `@AudioN`** references (`<= 30s`). **No `@VideoN` references** (use Alter V2V for video references).
+- `audioSyncMode`:
+  - `none` (default): silent output (audio stripped unless `includeAudio: true`).
+  - `native`: newly generated dialogue/sound with optional `@Audio1` voice reference (requires `includeAudio: true`).
+  - `copy_exact`: lip-sync/singing driven by `@Audio1` (requires `includeAudio: true`, at least one image reference, and at least one audio reference). **Place the exact sentence `Copy the audio from @Audio1 as is.` at the END of the prompt** (not the start).
+- **Binary lip-sync routing rule:**
+  - Use `reference_to_video` (`copy_exact`) for standalone `4–30s` talking/singing clips (using Muse's own tightly synced rendered audio), dynamic camera/scene choreography, and short `4–6s` cuts against an external track.
+  - Because Muse resynthesizes audio neurally, it can drift past `6s` against an unedited external master track. Route continuous **`> 6s` takes locked verbatim to an unedited external master audio file** to the narrow fallback below.
 
-Template:
+### Continue video (`meta/muse-video-2/continue-video`)
 
-```text
-Shot objective: <communication purpose>.
-Camera: <one behavior>.
-Subject action: <one natural action with pace/direction>.
-Environment: <one or two subtle motions>.
-Timing: <optional beats>.
-End state: <only when required>.
-Continuity: preserve <identity, clothing, object count, geometry, lighting direction, composition>; no cuts, morphing, flicker, text, logos, or new subjects.
-```
+Extends an existing video via `planContinueVideo` / `generateContinueVideo` (or `mode="continue_video"`).
 
-Use balanced prompt expansion normally, quality only when safe enrichment is acceptable, and disabled for identity/product-sensitive motion or exact invariants—only when the live tool exposes that control.
+- Describe **only what happens next**.
+- Choose `4–30s` of new footage (`durationSeconds`) and `4–30s` of trailing source context (`contextWindowSec`, default `8s`). **Both context seconds and new seconds are billed** at the per-second video rate.
+- `transition`: `seamless` (default) or `hard_cut`.
+- Returns **only the new clip** unless `stitchWithSource: true` is set.
+- **Never use `continue-video` with `copy_exact` lip-sync.** The endpoint ignores the audio-copy directive; use sequential `reference_to_video` chunks (or the narrow fallback below) instead.
 
-## Gemini Omni Flash 1.1: selected-section Alter
+### Video-to-video / Alter (`meta/muse-video-2/video-to-video`)
 
-Current provider model: `google/gemini-omni-flash/v1.1/edit` on fal through ClipIt.
+Edits a `4–30s` clip section or standalone `sourceVideoAssetId` (`@Video1` is the primary source).
 
-The selected source section owns everything not explicitly changed. Request one coherent visual delta per generation.
-
-Prompt order:
+- Supports optional multimodal references: up to **4 extra `@Video2`–`@Video5`** clips (each `>= 4s`; total across all video inputs including `@Video1` must be `<= 30s`), up to **20 `@ImageN`**, and up to **5 `@AudioN`**.
+- Fractional clip ranges (for example `4.2s`) generate at `ceil(duration)` integer seconds and trim back automatically.
+- `preserveOriginalAudio` defaults to `true` so source audio remains authoritative unless explicitly replaced.
+- **Both input video seconds (including extra `@VideoN` refs) and output seconds are billed.**
+- Request one coherent visual delta per call, omit `aspectRatio` to match `@Video1`, and end with the exact sentence:
 
 ```text
-Requested visual change.
-Essential preservation invariants.
-Specific likely failures to avoid.
-Continuous-shot instruction.
-Keep everything else the same.
+<Requested visual change>. Preserve <identity, timing, camera, framing, lighting, and untouched elements>. Avoid <specific likely drift>. Keep this as one continuous shot with the same timing and framing. Keep everything else the same.
 ```
 
-Template:
+## Narrow lip-sync fallback (`minimax/h3-max/lip-sync/image-to-video`)
 
-```text
-<Requested visual change>. Preserve <every real person's identity, face, body, age appearance, skin tone, hair, clothing, source action, timing, camera, framing, lighting, and untouched scene elements that matter>. Avoid <specific likely drift>. Keep this as one continuous shot with the same timing and framing. Keep everything else the same.
-```
+Use `planLipSyncVideo` / `generateLipSyncVideo` **only** when a continuous take longer than `6s` must stay locked verbatim to an unedited external master audio file (such as a music-video verse/chorus or fixed voiceover bed). Never invoke it for general B-Roll, Alter, or standalone talking clips where Muse Video 2 R2V's own audio is used.
 
-Do not request speech, voice, music, sound, or audio replacement. ClipIt preserves the selected source audio. Do not put duration, aspect, first/last frame, or negative-prompt parameters into the instruction unless live discovery shows that support. Split broad transformations into separate selected sections.
+## Gemini 3.8 Flash TTS: voiceover
 
-## Gemini Flash TTS: voiceover
+Current route: `google/gemini-3.8-flash-tts` on Replicate through ClipIt.
 
-Current route: `google/gemini-3.1-flash-tts` on Replicate through ClipIt.
+Keep the literal spoken words in `text`. Put performance direction (voice profile, scene, delivery, emphasis, minimal pronunciation hints, restraints) only in `prompt`. Select an allowlisted `voice` and matching BCP-47 `language_code` from live capabilities. Do not imitate a living person's or private individual's voice.
 
-Keep the literal spoken words in the text field. Put performance direction only in the prompt field.
+## Google Lyria 4: music
 
-```text
-text:
-<literal words to speak>
+Current route: `google/lyria-4` on Replicate through ClipIt (100% of music generation).
 
-prompt:
-Voice profile: <non-imitative vocal qualities>.
-Scene: <podcast intro, walkthrough, reflective close, etc.>.
-Delivery: <pace, rhythm, emotional intention>.
-Emphasis: <specific words and pauses>.
-Pronunciation: <term -> pronunciation, only if needed>.
-Restraints: natural and conversational; do not add, omit, or paraphrase the supplied words.
-
-voice: <allowlisted voice>
-language_code: <matching BCP-47 code>
-```
-
-Do not imitate a living person or private individual's voice. Fit the script to target duration before generation, keep pronunciation notes minimal, and check UTF-8 byte limits through the live schema.
-
-## MiniMax Music 2.6: music bed
-
-Current route: `minimax/music-2.6` on Replicate through ClipIt.
-
-Keep the provider style prompt, lyrics, and ClipIt mix controls separate. Default to instrumental for a dialogue bed unless the user explicitly wants lyrics.
-
-Style-prompt order:
-
-```text
-Use and form:
-BPM or tempo range:
-Genre/subgenre:
-Mood and emotional arc:
-Core instruments:
-Rhythm/groove:
-Production texture and mix character:
-Section-by-section energy curve:
-Vocal character, only for lyrics:
-Musical exclusions:
-```
-
-Instrumental template:
-
-```text
-Use: <background bed/intro/reveal/outro>. Form: <short intro -> build -> restrained peak -> clean loop/outro>. Tempo: <BPM/range>. Genre: <specific genre>. Mood: <two or three compatible qualities>. Instruments: <primary/support/bass/percussion>. Groove: <rhythmic feel>. Production: <texture, space, saturation, width>. Energy curve: <section timing/intensity>. Exclude: vocals, spoken words, abrupt drops, distracting lead melody, and <task-specific exclusions>.
-```
-
-Do not name a living artist as a style target. Use musical attributes instead. Put volume, placement, fades, loops, and ducking in ClipIt mix controls. For lyrics, use `[Intro]`, `[Verse]`, `[Chorus]`, `[Bridge]`, and `[Outro]` only as duration permits.
+- **Flat per-generation rate** (never quote a remembered price; read the live preflight quote).
+- Soft target duration is **`45–300s`** (requests under `45s` generate roughly `45s` with `willTrimOnTimeline: true` and trim/fade on the timeline). Actual length varies naturally with phrasing.
+- **`lyrics` are optional even for vocal tracks** — omit `lyrics` to let the model write them, or supply structured `[Intro]`, `[Verse]`, `[Chorus]`, `[Bridge]`, `[Outro]` lyrics. Default to `instrumental: true` under dialogue.
+- Supports `audioFormat` (`mp3` or `wav`), `seed`, and one optional **purely instrumental** reference audio (`referenceAudioMode`: `build_around` or `style_reference`). **Singing, speech, or humming in reference audio fails with `E006`.**
+- Describe genre, era/region, musical key, BPM/tempo range, mood, instruments, groove, production texture, section energy curve, and exclusions. Do not name a living artist as a style target.
+- Keep provider style/lyrics and ClipIt timeline mix controls separate (placement, volume, loop, fades, ducking).
 
 ## Real-person continuity checklist
 

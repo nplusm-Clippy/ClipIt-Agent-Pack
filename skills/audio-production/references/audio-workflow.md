@@ -29,8 +29,8 @@ Do not use prompt directions that can be accidentally spoken. Do not rescue an o
 ## Music bed
 
 1. Decide instrumental versus lyrical; default to instrumental under dialogue.
-2. Describe use/form, tempo, genre, mood, instrumentation, groove, production, and energy curve.
-3. Put lyrics only in the lyrics field with section tags.
+2. Describe genre, era/region, musical key, BPM/tempo range, mood, instruments, groove, production, section energy curve, and exclusions. Soft target is `45–300s` (shorter requests generate roughly `45s` and trim on the timeline).
+3. On Google Lyria 4, `lyrics` are optional even for vocal tracks (omit to auto-generate, or put lyrics in `lyrics` with section tags). Optional reference audio (`build_around` or `style_reference`) must be purely instrumental — singing, speech, or humming fails with `E006`. Supports `mp3` or `wav` and optional `seed`.
 4. Put volume, placement, loop, fades, and ducking only in mix controls.
 5. Plan, confirm, generate, inspect the musical result, then apply.
 

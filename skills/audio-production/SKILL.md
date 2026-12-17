@@ -1,12 +1,12 @@
 ---
 name: clipper-audio-production
-description: Analyze, generate, apply, and mix ClipIt audio including source dialogue, Gemini Flash TTS voiceovers, MiniMax Music 2.6 beds, uploaded layers, normalization, EQ, dynamics, fades, loops, and ducking. Use for narration, music, sound layers, voice clarity, or final-mix work.
+description: Analyze, generate, apply, and mix ClipIt audio including source dialogue, Gemini 3.8 Flash TTS voiceovers, Google Lyria 4 music, uploaded layers, normalization, EQ, dynamics, fades, loops, and ducking. Use for narration, music, sound layers, voice clarity, or final-mix work.
 license: MIT
 metadata:
   version: "2.0.0"
-  tags: [ClipIt, Audio, Voiceover, TTS, Music, Mixing, MiniMax Music]
+  tags: [ClipIt, Audio, Voiceover, TTS, Music, Mixing, Google Lyria 4]
   hermes:
-    tags: [ClipIt, Audio, Voiceover, TTS, Music, Mixing, MiniMax Music]
+    tags: [ClipIt, Audio, Voiceover, TTS, Music, Mixing, Google Lyria 4]
     requires_toolsets: [terminal]
 ---
 
@@ -47,6 +47,7 @@ Describe each live schema before mutation.
 
 ## Rules
 
+- Music uses **Google Lyria 4** (`google/lyria-4`) at a flat per-generation rate. Soft target duration is `45–300s` (requests under `45s` generate roughly `45s` with `willTrimOnTimeline: true` and trim on the timeline). `lyrics` are optional even for vocal tracks; `audioFormat` accepts `mp3` or `wav`; any optional reference audio (`build_around` or `style_reference`) must be **purely instrumental** (singing, speech, or humming fails with `E006`).
 - Source audio remains authoritative unless the user explicitly asks to mute, lower, replace, or process it.
 - “Generate” does not imply “apply” unless the requested outcome is an edit on the clip; represent that choice explicitly.
 - Do not imitate a living or private person's voice.

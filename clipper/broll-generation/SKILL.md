@@ -1,12 +1,12 @@
 ---
 name: clipper-broll-generation
-description: Plan, generate, inspect, and apply ClipIt B-Roll overlays using the current GPT Image 2 still and MiniMax H3 Max image-to-video pipeline. Use for story-relevant cutaways, visual proof, pacing resets, or start/end-frame transitions.
+description: Plan, generate, inspect, and apply ClipIt 720p B-Roll overlays across single-image, text-to-video, reference-to-video, and video-continuation modes.
 license: MIT
 metadata:
   version: "2.0.0"
-  tags: [Video, ClipIt, B-Roll, AI Video, GPT Image 2, H3 Max, Overlay]
+  tags: [Video, ClipIt, B-Roll, AI Video, Overlay, Reference-to-Video, Continue Video]
   hermes:
-    tags: [Video, ClipIt, B-Roll, AI Video, GPT Image 2, H3 Max, Overlay]
+    tags: [Video, ClipIt, B-Roll, AI Video, Overlay, Reference-to-Video, Continue Video]
     requires_toolsets: [terminal]
 ---
 
@@ -19,92 +19,125 @@ Use with `clipit-operator`. Before generation, read [../clipit-operator/referenc
 Use this skill when the user wants to:
 - Add a story-relevant visual cutaway or overlay to a clip
 - Plan multiple B-Roll concepts for a clip before committing to generation
-- Create transition effects between scenes using start/end frame interpolation
+- Animate a still frame (`single_image`) or generate directly from text (`text_to_video`)
+- Direct continuity, multi-shot transformations, or lip-sync from references (`reference_to_video`)
+- Extend an existing B-Roll clip seamlessly or with a hard cut (`continue_video`)
 
-B-Roll is generated in two stages:
-1. **Still generation** (GPT Image 2) creates the source frame or compatible start/end frames.
-2. **Image-to-video** (MiniMax H3 Max on fal) animates the approved frame intent.
+All B-Roll renders at **720p** with a flat-rate start still (only when `single_image` creates one) and flat per-second video billing. Generated B-Roll is **silent by default** so source clip audio stays authoritative; opt in with `--include-audio` (alias `--with-audio`) at the same per-second video rate (no 2x multiplier). Always plan first, read the live preflight estimate under an approved spend cap, and generate only approved concepts.
 
-ClipIt mutes generated provider audio; the source clip audio remains authoritative. Always plan first, use the live estimate and an approved spend cap, then generate only selected concepts.
+> **Deprecated mode:** `start_end_frame` is deprecated and rejected on new requests. Use `reference_to_video` with two `--reference-image` handles (for example `@Image1` opening look and `@Image2` closing beat) and describe the transition in the prompt.
 
 ## Quick Reference
 
 | Operation | Preferred path | REST fallback |
 |-----------|----------------|---------------|
 | Plan concepts | `clipit broll plan <clipId> --count 3 --confirm --json` | `plan_broll.py --clip-id <id> --count 3` |
-| Generate B-Roll | `clipit broll generate <clipId> --concept-index <n> --confirm --max-credits <cap> --json` | `generate_broll.py --clip-id <id> --start <s> --end <s>` |
+| Generate B-Roll | `clipit broll generate <clipId> --concept-index <n> --confirm --max-credits <cap> --json` | `generate_broll.py --clip-id <id> --start <s> --end <s> --prompt "..."` |
+| Extend / continue video | discovered `planContinueVideo` / `generateContinueVideo` MCP or CLI tool | `generate_broll.py --mode continue_video --source-pipeline-id <id> ...` |
 | Wait/resume | `clipit jobs wait <jobId> --stream` | `wait_for_job.py --job-id <id>` |
 
-## Procedure
+## Modes & Procedure
 
-### Planning B-Roll Concepts
+### 1. Plan Concepts First
 
-**When to use:** The user wants B-Roll ideas or an applied cutaway. Planning grounds the visual in transcript context and does not authorize generation.
+1. Read the target clip and transcript, identifying the spoken moment and editorial purpose.
+2. Run `clipit broll plan <clipId> --count 3 --confirm --json` or `python scripts/plan_broll.py --clip-id clip_xyz --count 3 --theme "technology" --wait`.
+3. Present each concept with clip-local placement, mode, and intent. Preflight its exact cost and obtain approval under `--max-credits`.
 
-**Steps:**
-1. Read the target clip/transcript and identify the spoken moment and editorial purpose.
-2. Run `clipit broll plan <clipId> --count 3 --confirm --json` or the fallback script.
-3. Present each concept with its purpose, clip-local placement, still intent, and motion intent.
-4. Select one concept, describe the live generate schema, preflight its exact cost, and obtain approval under a cap.
+### 2. Single Image Mode (`single_image`, default)
 
-**Example:**
+Generates one flat-rate start still (unless a start image is already supplied via API) and animates it into a 4-30 second 720p clip (9,964-character hard prompt cap; describe motion rather than redescribing frame 1).
+
 ```bash
-python scripts/plan_broll.py --clip-id clip_xyz --count 3 --theme "technology" --wait
+python scripts/generate_broll.py --clip-id clip_xyz --start 10 --end 15 \
+  --prompt "Slow dolly toward a sunlit desk with an open notebook" \
+  --mode single_image --duration 5 --wait
 ```
 
-### Generating B-Roll (Single Image Mode)
+### 3. Text-to-Video Mode (`text_to_video`)
 
-**When to use:** One source frame can support a coherent continuation such as a detail, atmosphere shot, controlled reveal, or simple action.
+Skips still generation and renders a 4-30 second 720p video directly from the prompt.
 
-**Steps:**
-1. Structure the still intent and motion intent separately for review. Prefer a planned concept; when using the REST `promptOverride`, provide the concise creative outcome and let ClipIt compile the provider-specific still and motion prompts.
-2. Run `python scripts/generate_broll.py --clip-id <id> --start 10 --end 16 --prompt "..." --duration 6 --resolution 768p --image-quality high --wait`.
-3. Treat `--start` and `--end` as clip-local placement and ensure the placement duration does not exceed generated duration.
-4. Save the job/result IDs, inspect the actual still and sampled video frames, and confirm application to the intended range.
+```bash
+python scripts/generate_broll.py --clip-id clip_xyz --start 10 --end 18 \
+  --prompt "Wide tracking shot through a quiet modern greenhouse at dawn" \
+  --mode text_to_video --duration 8 --wait
+```
 
-### Generating B-Roll (Start/End Frame Mode)
+### 4. Reference-to-Video & Lip-Sync (`reference_to_video`)
 
-**When to use:** When the B-Roll needs a clear visual transformation — sunrise to sunset, empty room to filled room, cause and effect. Creates more intentional, controlled motion.
+Accepts up to 20 `--reference-image` handles (`@Image1`, `@Image2`, ...) and up to 5 `--reference-audio` handles (`@Audio1`, ...). **No `@VideoN` references** (use `scene-alter` for video references). Use for subject/product consistency, transitions that previously used `start_end_frame`, or default lip-sync (`--include-audio --audio-sync-mode copy_exact`). For `copy_exact`, place the exact sentence `Copy the audio from @Audio1 as is.` at the **end** of the prompt. Use `planLipSyncVideo` / `generateLipSyncVideo` only as a narrow fallback for continuous `> 6s` takes locked verbatim to an unedited external master audio file.
 
-**Steps:**
-1. Run with `--mode start_end_frame` and REQUIRED `--end-frame-description`:
-   ```bash
-   python scripts/generate_broll.py --clip-id clip_xyz --start 10 --end 18 \
-     --prompt "empty conference room, morning light, clean modern design" \
-     --mode start_end_frame \
-     --end-frame-description "same conference room now filled with people, active meeting, warm afternoon light" \
-     --transition-description "smooth time-lapse transition from empty to full" \
-     --duration 8 --wait
-   ```
-2. ClipIt creates compatible GPT Image 2 start/end frames and H3 Max animates one continuous transformation.
-3. Describe a physically plausible transition; do not use this mode for an unrelated cut.
-4. Inspect both endpoint fidelity and temporal continuity before applying.
+```bash
+python scripts/generate_broll.py --clip-id clip_xyz --start 10 --end 18 \
+  --mode reference_to_video --duration 8 \
+  --reference-image asset_opening --reference-image asset_closing \
+  --prompt "Smooth time-lapse morph from @Image1 empty morning studio to @Image2 active afternoon session" \
+  --wait
+```
 
-### Generation Options
+For exact-audio lip-sync:
 
-- `--mode` — `single_image` (default) or `start_end_frame`
-- `--duration` — current REST contract accepts 5-15 seconds; use the shortest duration that communicates the beat
-- `--resolution` — `480p` or `768p`
-- `--image-quality` — `low`, `medium`, `high`, or `auto`
-- `--concept-index` — use a concept from `plan_broll.py` output (skips `--prompt`)
-- `--prompt` — custom visual description (overrides planned concepts)
+```bash
+python scripts/generate_broll.py --clip-id clip_xyz --start 0 --end 6 \
+  --mode reference_to_video --duration 6 \
+  --include-audio --audio-sync-mode copy_exact \
+  --reference-image asset_speaker --reference-audio generation:aud_123 \
+  --prompt "Medium close-up of @Image1 speaking calmly to camera. Copy the audio from @Audio1 as is." --wait
+```
 
-Never provide a remembered cost table. Use the plan/preflight returned for the current mode, duration, resolution, image quality, account, and provider route.
+### 5. Continue Video (`continue_video`)
+
+Extends an existing B-Roll pipeline (`--source-pipeline-id`) by feeding its trailing `--context-window-sec` (4-30s, default 8s) as visual context. Describe **only what happens next**. Returns **only the new clip** unless `--stitch-with-source` is set. Supports `--transition seamless` (default) or `hard_cut` and optional references. `copy_exact` is not supported in `continue_video`; use `reference_to_video` instead.
+
+```bash
+python scripts/generate_broll.py --clip-id clip_xyz --start 15 --end 20 \
+  --mode continue_video --source-pipeline-id broll_abc123 \
+  --context-window-sec 8 --duration 5 --transition seamless \
+  --prompt "Camera pulls back gently as the speaker picks up the espresso cup" --wait
+```
+
+## Generation Options (`POST /api/v1/clips/{clip_id}/broll/generate`)
+
+- `--mode` — `single_image` (default), `text_to_video`, `reference_to_video`, or `continue_video`
+- `--duration` — integer `4` to `30` seconds (default `5`); sent as `durationSeconds`
+- `--resolution` — `720p` (all requested tiers render at `720p`)
+- `--aspect-ratio` — optional `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, or `21:9`
+- `--include-audio` (alias `--with-audio`) — sets `includeAudio: true` (same per-second rate; no 2x multiplier)
+- `--audio-sync-mode` — `none` (default), `native`, or `copy_exact`
+- `--reference-image` (repeatable, max 20) — emits `referenceImages[]` (`{kind: "image", role, ...}`). Accepts an asset ID, `/objects/...` or `https://` URL, `asset:<id>`, `pipeline:<id>[:start|:last]`, `clip:<id>@<sec>`, or a JSON object matching the schema.
+- `--reference-audio` (repeatable, max 5) — emits `referenceAudios[]` (`{kind: "audio", role, ...}`). Accepts an asset ID, `/objects/...` or `https://` URL, `asset:<id>`, `generation:<id>`, or a JSON object matching the schema.
+- `--source-pipeline-id` — required for `continue_video`; emits `sourceVideo: {kind: "video", pipelineId}`
+- `--context-window-sec` — `4` to `30` (default `8`) for `continue_video`; emits `contextWindowSec`
+- `--transition` — `seamless` (default) or `hard_cut` for `continue_video`
+- `--stitch-with-source` — sets `stitchWithSource: true` for `continue_video`
+- `--concept-index` / `--prompt` — supply one (`conceptIndex` from `plan_broll.py` or `promptOverride`)
+
+## Billing Structure
+
+| Mode | Billable components | Notes |
+|------|---------------------|-------|
+| `single_image` | 1 flat-rate still + `durationSeconds` × per-second 720p video rate | Still is skipped if a start image is already supplied |
+| `text_to_video` | `durationSeconds` × per-second 720p video rate | No still fee |
+| `reference_to_video` | `durationSeconds` × per-second 720p video rate | Includes `copy_exact` lip-sync |
+| `continue_video` | `(contextWindowSec + durationSeconds)` × per-second 720p video rate | Both input context tail and new output seconds are billed |
+
+Audio (`--include-audio` / `--with-audio`) adds **no 2x multiplier**. Never quote a remembered `$CLIP` price table; always read the live plan/preflight estimate for the active account and obtain approval under `--max-credits`.
 
 ## Pitfalls
 
 - **Planning is not approval.** Present the live estimate and cap before generation.
 - **Resume the same job.** Use the returned `jobId`; unchanged progress alone is not failure.
-- **`start_end_frame` mode requires `--end-frame-description`.** Without it, the script will fail.
-- **Prompt motion, not the still.** H3 Max already receives the source frame; use one camera idea and one plausible action.
-- **Protect real people.** Name identity/clothing/body/action invariants and use restrained motion.
-- **No generated audio direction.** ClipIt preserves the source clip audio.
+- **`start_end_frame` is rejected.** Migrate two-frame transitions to `reference_to_video`.
+- **Placement cannot exceed duration.** `--end - --start` must be `<= --duration` and within the clip's duration.
+- **Account for `continue_video` context billing.** Billed seconds equal context tail plus newly generated seconds.
+- **Keep `copy_exact` strictly on `reference_to_video`.** It also requires `--include-audio`, at least one `--reference-image`, and at least one `--reference-audio`.
+- **Protect real people.** Name identity, clothing, and action invariants and keep motion restrained.
 - **Re-render after adding B-Roll.** The B-Roll overlay is applied during the next clip render. Use ClipIt CLI >=0.3.1 (`clipit clips render <clipId> --confirm --max-credits <approved-cap> --json`); retain the echoed `idempotencyKey` and pass `--idempotency-key <the echoed key>` for an exact retry. The frozen `render_clip.py` script omits `X-Idempotency-Key`, now required by `POST /api/v1/clips/:id/render`, and will fail with `PROCESSING_IDEMPOTENCY_KEY_REQUIRED`. Enterprise clips use the exact-delivery recipe.
 
 ## Verification
 
-- **Plan succeeded:** Response contains a non-empty `concepts` array with `description`, `imagePrompt`, `videoPrompt` for each
-- **Generation captured:** Job status is completed and current state references the generated still/video asset
-- **Media QA passed:** Identity, anatomy, motion, continuity, crop, and prompt intent were inspected
-- **B-Roll visible in render:** The current render shows it at the exact clip-local start/end while source audio remains correct
-- **Start/end frame mode:** The video shows a clear visual transformation from start to end state
+- **Plan succeeded:** Response contains a non-empty `concepts` array with `description`, `imagePrompt`, and `videoPrompt`.
+- **Generation captured:** Job completed and state references the durable `imageUrl` (when applicable) and `videoUrl`.
+- **Media QA passed:** Identity, anatomy, motion, continuity, audio sync (when enabled), crop, and prompt intent were inspected.
+- **B-Roll visible in render:** Current render shows the overlay at the exact clip-local start/end with expected source audio balance.

@@ -2,7 +2,7 @@
 
 ## Selection gate
 
-Prefer the editor's selected-block context. Otherwise require one explicit bounded range in the time domain accepted by the live schema. The current Alter contract supports short selected blocks and static supported output aspects; describe the tool to confirm exact duration/aspect constraints before planning.
+Prefer the editor's selected-block context, an explicit bounded clip-local range, or a standalone `sourceVideoAssetId`. The current Alter contract (Meta Muse Video 2 V2V) requires **`4–30s`** (`< 4s` is rejected; fractional durations round up to integer generation and trim back) and supports `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, and `21:9` (omit `aspectRatio` to match `@Video1`).
 
 If timed or multi-subject reframing makes the selected input unsupported, do not silently flatten it. Explain the conflict and choose a supported current state only with the user's direction.
 
@@ -25,10 +25,10 @@ If the user asks for several transformations, split them into independent ranges
 - the exact selected range;
 - one requested visual delta;
 - preservation instruction ending “Keep everything else the same.”;
-- standard/pro mode and current capabilities;
+- single-tier `720p` output (upscaled on export), optional multimodal refs (`@Video2`–`@Video5` `>= 4s` each, total video `<= 30s`; up to 20 `@ImageN`; up to 5 `@AudioN`), and two-sided billing (`input + output` video seconds);
 - whether the result should be applied;
 - overlap replacement behavior;
-- source-audio preservation;
+- `preserveOriginalAudio` (defaults to `true`);
 - current estimate and approval cap.
 
 Do not regenerate merely to see the cost. Use the plan.

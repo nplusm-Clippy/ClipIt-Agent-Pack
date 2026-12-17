@@ -23,7 +23,7 @@ Use one execution owner for each mutation:
 1. Purpose-built `clipit` domain command.
 2. `clipit ask` for one multi-tool Clippy outcome.
 3. `clipit run` after live tool discovery.
-4. The discovered tool through `clipit mcp stdio`.
+4. The discovered tool through Hosted Streamable-HTTP MCP (`/api/v1/mcp`) or `clipit mcp stdio`.
 5. A Python script only when CLI/MCP is unavailable or the enterprise exact contract requires it.
 
 Never repeat an uncertain mutation through a second transport. Read `clipper/clipit-operator/references/tool-transport.md` before switching transport or resuming work.

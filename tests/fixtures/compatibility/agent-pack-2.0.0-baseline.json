@@ -89,9 +89,9 @@
       "sha256": "9a4f29c2176944bbd7a83721e21a10484a46ce4def801b1433d6fa37d2febb6d"
     },
     "scripts/generate_broll.py": {
-      "bytes": 3404,
+      "bytes": 14061,
       "hasMainGuard": true,
-      "sha256": "fbe1273a7be6e244653027bb2ef24a33ab5896bcd001ec425f4bd57859a9d5f5"
+      "sha256": "5b36f93d7b455d130409c6523634ad28e3e40878dcbeebfb693293701cffef4a"
     },
     "scripts/generate_captions.py": {
       "bytes": 1542,
@@ -99,9 +99,9 @@
       "sha256": "946c0cad4022ea972e2227a7101578333aaa9eceb5e1ecbde3e49cdc33f77bf2"
     },
     "scripts/generate_thumbnail.py": {
-      "bytes": 2039,
+      "bytes": 3755,
       "hasMainGuard": true,
-      "sha256": "d5f185ba28ef038968da9ee7cfb882f1e0dcfec63f945e379f716309243b6e70"
+      "sha256": "a7b10494d17a9848e9a6bd514329073edaa6b445768592fbee2e7cc1ca8f08e6"
     },
     "scripts/get_agent_instructions.py": {
       "bytes": 1547,

@@ -58,10 +58,10 @@ class SkillPackTests(unittest.TestCase):
         self.assertEqual(manifest_skills, EXPECTED_SKILLS)
         self.assertEqual(directory_skills, EXPECTED_SKILLS)
         self.assertEqual(self.manifest["alwaysInstall"], ["clipit-operator"])
-        self.assertEqual(self.manifest["packVersion"], "3.1.1")
+        self.assertEqual(self.manifest["packVersion"], "3.2.0")
         self.assertEqual(self.manifest["minimumCliVersion"], "0.3.1")
         self.assertEqual(self.manifest["capabilityContractVersion"], "clipit-agent-capabilities.v1")
-        self.assertEqual(self.manifest["mediaPromptingContract"], "media-prompting-contract.v2")
+        self.assertEqual(self.manifest["mediaPromptingContract"], "media-prompting-contract.v3")
         self.assertEqual(set(self.manifest["mediaModels"]), set(self.manifest["mediaProviders"]))
 
         for item in self.manifest["skills"]:
@@ -129,7 +129,26 @@ class SkillPackTests(unittest.TestCase):
         paths.extend((ROOT / "clipper").rglob("*.md"))
         paths.extend((ROOT / "scripts").glob("*.py"))
         corpus = "\n".join(path.read_text(encoding="utf-8") for path in paths)
-        for stale in ["Flux 2 Max", "Veo 3.1", "Nano Banana Pro", "Grok 4.20"]:
+        for stale in [
+            "Flux 2 Max",
+            "Veo 3.1",
+            "Nano Banana Pro",
+            "Grok 4.20",
+            "GPT Image 2",
+            "openai/gpt-image-2",
+            "Ideogram 4.6",
+            "ideogram-ai/ideogram-4-6",
+            "HappyWan",
+            "HappyHorse",
+            "MiniMax Music 2.6",
+            "MiniMax Music 3",
+            "minimax/music-2.6",
+            "minimax/music-3",
+            "minimax/h3-max/image-to-video",
+            "Gemini Omni Flash",
+            "google/gemini-omni-flash",
+            "google/gemini-3.1-flash-tts",
+        ]:
             with self.subTest(stale=stale):
                 self.assertNotIn(stale.lower(), corpus.lower())
         self.assertIsNone(re.search(r"(?:~|approximately\s+)?\d+(?:\.\d+)?\s+\$CLIP", corpus, re.IGNORECASE))

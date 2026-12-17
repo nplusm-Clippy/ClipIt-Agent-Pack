@@ -2,7 +2,7 @@
 
 ClipIt Agent Pack equips a shell- or MCP-capable agent to act as a practical video editor: ingest footage, understand transcripts, shape a story, assemble timelines, frame subjects, caption, generate supporting media, mix audio, render, deliver, publish, and prove the result is ready.
 
-Pack version `3.1.1` is described by [`agent-pack.manifest.json`](agent-pack.manifest.json). It retains capability contract `clipit-agent-capabilities.v1`, requires ClipIt CLI `0.3.1` or newer, and keeps `clipit-operator` active for every ClipIt task. The optional native Hermes plugin uses the additive platform contract `2026-09-16`. Existing CLI, MCP and Python workflows run independently of Hermes.
+Pack version `3.2.0` is described by [`agent-pack.manifest.json`](agent-pack.manifest.json). It uses media prompting contract `media-prompting-contract.v3` (Meta Muse Image 2, Meta Muse Video 2 across all 5 endpoints, Google Lyria 4, and Gemini 3.8 Flash TTS), retains capability contract `clipit-agent-capabilities.v1`, requires ClipIt CLI `0.3.1` or newer when using the CLI transport, and keeps `clipit-operator` active for every ClipIt task. The optional native Hermes plugin uses the additive platform contract `2026-09-16`. Hosted MCP, REST, CLI, and Python workflows all run independently of Hermes.
 
 Version 3.1 adds the optional native Hermes Control Room with Activity, Outputs, named sources, exact approvals, operation recovery and diagnostics. The [generated capability inventory](docs/capability-inventory.json) records all 18 skills and 52 executable scripts plus eight support modules. See [native installation and operations](docs/hermes-plugin.md) and [shared platform contract](docs/platform-client.md). Real-media acceptance, accessibility and extended mixed-client testing remain separate from the recorded model-free checks.
 
@@ -37,22 +37,22 @@ The CLI-generated instruction is the live connection layer. This repository adds
 
 ### ThinkOS
 
-Choose **ThinkOS** on [ClipIt's Agents page](https://clipit.dev/agents) for a tailored, keyless setup prompt. Copy the newly issued key separately into ThinkOS's protected form when its agent opens it; never paste the key into chat. ThinkOS can launch the existing local CLI bridge through its protected MCP host, even when the agent has no general shell. Follow the [ThinkOS host guide](docs/thinkos.md) for account setup, secret binding, tool verification, and the tools-only resource limitation. CLI `0.3.1` is the minimum CLI version; the Agent Pack's `3.1.1` is a separate release version.
+Choose **ThinkOS** on [ClipIt's Agents page](https://clipit.dev/agents) for a tailored, keyless setup prompt. Copy the newly issued key separately into ThinkOS's protected form when its agent opens it; never paste the key into chat. ThinkOS can launch the existing local CLI bridge through its protected MCP host, even when the agent has no general shell. Follow the [ThinkOS host guide](docs/thinkos.md) for account setup, secret binding, tool verification, and the tools-only resource limitation. CLI `0.3.1` is the minimum CLI version; the Agent Pack's `3.2.0` is a separate release version.
 
 ## Install the Full Pack
 
 ### Hermes native plugin and Control Room
 
-Use the [v3.1.1 release](https://github.com/nplusm-Clippy/ClipIt-Agent-Pack/releases/tag/v3.1.1). Resolve that release tag to an exact commit, then install with Python tools initially disabled:
+Use the [v3.2.0 release](https://github.com/nplusm-Clippy/ClipIt-Agent-Pack/releases/tag/v3.2.0). Resolve that release tag to an exact commit, then install with Python tools initially disabled:
 
 ```bash
 CLIPIT_RELEASE_SHA="$(git ls-remote --tags https://github.com/nplusm-Clippy/ClipIt-Agent-Pack.git \
-  'refs/tags/v3.1.1' 'refs/tags/v3.1.1^{}' | awk 'NR == 1 { sha = $1 } /\^\{\}$/ { sha = $1 } END { print sha }')"
+  'refs/tags/v3.2.0' 'refs/tags/v3.2.0^{}' | awk 'NR == 1 { sha = $1 } /\^\{\}$/ { sha = $1 } END { print sha }')"
 test "${#CLIPIT_RELEASE_SHA}" -eq 40 && \
   hermes plugins install nplusm-Clippy/ClipIt-Agent-Pack --ref "$CLIPIT_RELEASE_SHA" --no-enable
 ```
 
-Review Hermes' scan findings and enter the ClipIt key only in its hidden prompt. Follow the [dependency, profile and separate Desktop enablement steps](docs/hermes-plugin.md#install-version-311) before enabling tools. The native package already includes all 18 skills; a separate portable install is unnecessary. The release record includes the exact source commit and archive checksum.
+Review Hermes' scan findings and enter the ClipIt key only in its hidden prompt. Follow the [dependency, profile and separate Desktop enablement steps](docs/hermes-plugin.md#install-version-320) before enabling tools. The native package already includes all 18 skills; a separate portable install is unnecessary. The release record includes the exact source commit and archive checksum.
 
 ### Codex or another AGENTS.md agent
 
@@ -125,9 +125,14 @@ clipit workflow approve <jobId> --approval-id <approvalId> --decision approved
 clipit workflow wait <jobId> --stream
 ```
 
-### MCP
+### MCP (Hosted HTTP or local CLI bridge)
 
-Configure an MCP-compatible client to launch:
+For the fastest, CLI-free setup across any MCP client (Claude Code, Codex, Antigravity, ThinkOS, OpenClaw, or custom agents), connect directly to ClipIt's **Hosted Streamable-HTTP MCP** endpoint from [ClipIt's Agents page](https://clipit.dev/agents):
+
+- Endpoint: `https://clipit.dev/api/v1/mcp` (pass `Authorization: Bearer <CLIPPER_API_KEY>` in the host's secret config; never paste keys into chat or files).
+- Hosted MCP serves live tool schemas, pricing, skills, and media guides directly from the ClipIt server whenever the platform updates.
+
+Alternatively, configure a local MCP client to launch the CLI stdio bridge:
 
 ```bash
 clipit mcp stdio
@@ -144,7 +149,7 @@ Read the manifest first, then only the skill and media-guide resources needed fo
 
 ### Python REST fallback
 
-Clip creation and rendering require ClipIt CLI >=0.3.1. The frozen `create_clip.py` and `render_clip.py` scripts omit `X-Idempotency-Key`, now required by `POST /api/v1/clips` and `POST /api/v1/clips/:id/render`, and will fail with `PROCESSING_IDEMPOTENCY_KEY_REQUIRED`. Use `clipit clips create` / `clipit clips render`; retain the echoed `idempotencyKey` and pass `--idempotency-key <the echoed key>` for exact retries. Other fallback scripts retain their existing guidance.
+Clip creation and rendering require ClipIt CLI >=0.3.1. The frozen `create_clip.py` and `render_clip.py` scripts omit `X-Idempotency-Key`, now required by `POST /api/v1/clips` and `POST /api/v1/clips/:id/render`, and will fail with `PROCESSING_IDEMPOTENCY_KEY_REQUIRED`. Use `clipit clips create` / `clipit clips render`; retain the echoed `idempotencyKey` and pass `--idempotency-key <the echoed key>` for exact retries. In `3.2.0`, `generate_broll.py` and `generate_thumbnail.py` were updated to match the current Meta Muse Video 2 and Meta Muse Image 2 REST schemas.
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -175,11 +180,16 @@ ClipIt selects and operates providers. Agents express typed intent through live 
 
 | Purpose | Current model route | Core prompt behavior |
 | --- | --- | --- |
-| Thumbnail and B-Roll still | `openai/gpt-image-2` on Replicate | Explicit create/edit/composite mode, reference roles, exact text, crop-safe composition, invariants |
-| B-Roll image-to-video | `minimax/h3-max/image-to-video` on fal | Motion-first prompt, one camera idea, real-person continuity, no audio direction |
-| Selected-section Alter | `google/gemini-omni-flash/v1.1/edit` on fal | One visual delta, preserve source identity/timing/framing/audio, “Keep everything else the same.” |
-| Voiceover | `google/gemini-3.1-flash-tts` on Replicate | Literal text separate from performance direction and voice/language controls |
-| Music | `minimax/music-2.6` on Replicate | Production brief separate from lyrics and ClipIt timeline/mix controls |
+| Thumbnail and B-Roll still (create) | `meta/muse-image-2` on fal | Flat-rate single tier, arbitrary `W:H` (`1:4`–`4:1`), explicit exact text, crop-safe composition, invariants |
+| Thumbnail and still edit | `meta/muse-image-2/edit` on fal | Up to 10 native `@ImageN` references, single-delta edit, `preserveInputDimensions` when locking size |
+| B-Roll text-to-video | `meta/muse-video-2/text-to-video` on fal | `4–30s` at `720p` (no still fee), silent by default, optional `includeAudio` at same per-second rate |
+| B-Roll image-to-video | `meta/muse-video-2/image-to-video` on fal | Locks frame 1 (`4–30s`, `720p`), motion-first, 9,964-char hard cap (`start_end_frame` is deprecated) |
+| B-Roll reference-to-video & default lip-sync | `meta/muse-video-2/reference-to-video` on fal | Up to 20 `@ImageN` + 5 `@AudioN` (`<= 30s`), no `@VideoN`; `copy_exact` ends with `Copy the audio from @Audio1 as is.` |
+| Video continuation / extend | `meta/muse-video-2/continue-video` on fal | `4–30s` new footage + `4–30s` context window (default `8s`, both billed); `seamless` or `hard_cut`; returns new clip only unless stitched; no `copy_exact` |
+| Selected-section / standalone Alter | `meta/muse-video-2/video-to-video` on fal | `4–30s` at `720p`, `@Video1` + optional extra refs, input + output billed, `preserveOriginalAudio` default `true`, ends “Keep everything else the same.” |
+| External-master lip-sync fallback | `minimax/h3-max/lip-sync/image-to-video` on fal | Narrow fallback **only** for continuous `> 6s` takes locked verbatim to an unedited external master audio file |
+| Voiceover | `google/gemini-3.8-flash-tts` on Replicate | Literal spoken words separate from performance direction and voice/language controls |
+| Music | `google/lyria-4` on Replicate | Flat-rate per track, `45–300s` soft target (`< 45s` trims on timeline), optional lyrics, instrumental-only reference audio |
 
 Do not use older model attributions or a remembered provider price. Run a current plan/preflight for the exact request.
 
@@ -195,10 +205,10 @@ Do not use older model attributions or a remembered provider price. Run a curren
 | [creator-style](clipper/creator-style/SKILL.md) | Read/infer/update/apply creator and learned preferences |
 | [crop-reframing](clipper/crop-reframing/SKILL.md) | Subject/context detection, aspect conversion, timed/stacked layouts |
 | [caption-generation](clipper/caption-generation/SKILL.md) | Word-timed captions, presets, exact canonical styles |
-| [thumbnail-generation](clipper/thumbnail-generation/SKILL.md) | GPT Image 2 thumbnail create/edit and image QA |
-| [broll-generation](clipper/broll-generation/SKILL.md) | GPT Image 2 + H3 Max B-Roll plan/generate/apply/QA |
-| [scene-alter](clipper/scene-alter/SKILL.md) | Gemini Omni Flash selected-section visual replacement and revert |
-| [audio-production](clipper/audio-production/SKILL.md) | TTS, music, source audio, layers, processing, and mix QA |
+| [thumbnail-generation](clipper/thumbnail-generation/SKILL.md) | Meta Muse Image 2 thumbnail create/edit, `@ImageN` references, and image QA |
+| [broll-generation](clipper/broll-generation/SKILL.md) | Meta Muse Video 2 B-Roll (I2V, T2V, R2V, continue-video) plan/generate/apply/QA |
+| [scene-alter](clipper/scene-alter/SKILL.md) | Meta Muse Video 2 V2V selected-section/standalone visual Alter and revert |
+| [audio-production](clipper/audio-production/SKILL.md) | Gemini 3.8 Flash TTS, Google Lyria 4 music, source audio, layers, and mix QA |
 | [blueprint-to-edit](clipper/blueprint-to-edit/SKILL.md) | Parse and execute long edit blueprints with durable checkpoints |
 | [delivery-qa](clipper/delivery-qa/SKILL.md) | Current-artifact visual/audio/technical/authority completion gate |
 | [export-rendering](clipper/export-rendering/SKILL.md) | Current-state render/export, resume, download, enterprise delivery |

@@ -40,7 +40,7 @@ Choose one transport for a mutation and do not repeat it through another transpo
 1. Use a purpose-built CLI command when it expresses the operation exactly.
 2. Use `clipit ask` for a named, multi-tool Clippy outcome that benefits from server orchestration.
 3. Use `clipit run <functionName>` after live discovery for a tool without a friendly command.
-4. In an MCP client, use the ClipIt tools exposed by `clipit mcp stdio`; the same confirmation rules apply.
+4. In an MCP client, connect via Hosted Streamable-HTTP MCP (`/api/v1/mcp`) or the local `clipit mcp stdio` bridge; the same confirmation rules apply.
 5. Use this pack's Python scripts only when the CLI/MCP surface is unavailable or an enterprise exactness recipe explicitly requires them.
 
 Read [references/tool-transport.md](references/tool-transport.md) before the first mutation, when switching transport, or when an operation pauses.
@@ -50,7 +50,7 @@ Read [references/tool-transport.md](references/tool-transport.md) before the fir
 - Treat source time, clip-local time, and sequence time as different coordinate systems.
 - A library clip ID, timeline clip ID, sequence ID, render job ID, export ID, and deliverable ID are not interchangeable.
 - Re-read current state after every material mutation. Never chain later edits from a stale snapshot.
-- Preserve the authoritative source audio unless the user explicitly changes the mix. Generated B-Roll and Alter provider audio are not source authority.
+- Preserve the authoritative source audio unless the user explicitly changes the mix. Generated B-Roll is muted by default (opt in with `includeAudio: true` only when requested), and Alter defaults to `preserveOriginalAudio: true`.
 - For exact enterprise work, use one named profile per workspace and follow [references/enterprise-exactness.md](references/enterprise-exactness.md).
 
 Read [references/time-and-state.md](references/time-and-state.md) before timeline, crop, Alter, audio-placement, blueprint, export, or recovery work.

@@ -13,10 +13,10 @@
       "sourceSha256": "a00eea21662d372283a93a67cd2268c293691523f71e66cbef61f15e4cd57ef3"
     },
     "references/clipit-operator--media-qa.md": {
-      "bytes": 4416,
-      "sha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79",
+      "bytes": 4713,
+      "sha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295",
       "source": "clipper/clipit-operator/references/media-qa.md",
-      "sourceSha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79"
+      "sourceSha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295"
     },
     "references/clipit-operator--time-and-state.md": {
       "bytes": 4425,

@@ -33,8 +33,8 @@ For an enterprise package, verify the client's selection tick as deliverable sta
 1. Read the target clip/transcript and identify the spoken moment needing proof, clarification, pacing, or emotional support.
 2. Read the creator profile when brand context matters.
 3. Plan a small set of concepts; label purpose and clip-local placement for each.
-4. Choose single-image or compatible start/end-frame mode.
-5. Use GPT Image 2 still intent followed by an H3 Max motion-only prompt.
+4. Choose `single_image`, `text_to_video`, `reference_to_video`, or `continue_video` (`start_end_frame` is deprecated and rejected; use `reference_to_video` with two `@ImageN` references for two-beat transitions).
+5. Use Meta Muse Image 2 still intent (when generating a frame-1 still) and Meta Muse Video 2 prompting (`4–30s` at `720p`); use `planContinueVideo` / `generateContinueVideo` to extend an existing B-Roll clip.
 6. Preflight and confirm the selected concept and cap.
 7. Wait/resume the generation job; inspect sampled frames.
 8. Apply the result to the exact clip-local range and re-read layers.
@@ -45,7 +45,7 @@ For an enterprise package, verify the client's selection tick as deliverable sta
 1. Read the current clip and normalize the selected clip-local range.
 2. Analyze whether the request is one bounded visual delta and supported by the current tool.
 3. Plan first; inspect preservation invariants and estimate.
-4. Write a Gemini Omni Flash instruction ending “Keep everything else the same.”
+4. Write a `4–30s` Meta Muse Video 2 V2V instruction ending “Keep everything else the same.” (note both input and output seconds are billed, and `preserveOriginalAudio` defaults to `true`).
 5. Confirm the exact range, operation, and cap; generate once.
 6. Wait/resume the same job and compare source/output at matching timestamps.
 7. Apply only after QA passes; re-read the resulting layer and preserve source audio.
@@ -64,8 +64,8 @@ For an enterprise package, verify the client's selection tick as deliverable sta
 ## Music-bed package
 
 1. Analyze existing dialogue, source audio, and edit energy.
-2. Build an instrumental production brief unless vocals were explicit.
-3. Keep provider style/lyrics separate from placement, looping, fades, level, and ducking.
+2. Build an instrumental production brief unless vocals were explicit (`lyrics` are optional even for vocals on Lyria 4; omit to let the model write them). Any optional reference audio (`build_around` or `style_reference`) must be purely instrumental (no singing, speech, or humming).
+3. Keep provider style/lyrics separate from placement, looping, fades, level, and ducking. Soft target duration is `45–300s` (shorter requests generate roughly `45s` and trim on the timeline).
 4. Plan, preflight, confirm, and generate under the approved cap.
 5. Inspect musical form, unrequested vocals, loop seam, and duration.
 6. Apply at restrained level, duck under speech, and listen to the final mix.

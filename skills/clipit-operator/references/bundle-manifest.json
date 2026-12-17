@@ -1,10 +1,10 @@
 {
   "files": {
     "SKILL.md": {
-      "bytes": 8110,
-      "sha256": "508b1616e064718aaa9d423d4004dcd6fc6ea9ba8b1b2d5748b3c31397877ca5",
+      "bytes": 8231,
+      "sha256": "38b1201283fcfba7b48231d81e0820719b8dac4c30a8818b1d4b9759b513ebb7",
       "source": "clipper/clipit-operator/SKILL.md",
-      "sourceSha256": "470272f932b45cd0026e937f4db7a7bb0790aedc96a3d76bd7ee42d4c6fa8a46"
+      "sourceSha256": "40956e22eaf9cd233dd7666719adfc328bc2c17b2dd51d66dd779d05cf9330ed"
     },
     "references/LICENSE": {
       "bytes": 1070,
@@ -25,22 +25,22 @@
       "sourceSha256": "ca2f2b1bd8bb6e561996c7f79f5b6f693b53bc81e8792c300cd89adee60c7a08"
     },
     "references/media-prompting.md": {
-      "bytes": 8621,
-      "sha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb",
+      "bytes": 11477,
+      "sha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4",
       "source": "clipper/clipit-operator/references/media-prompting.md",
-      "sourceSha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb"
+      "sourceSha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4"
     },
     "references/media-qa.md": {
-      "bytes": 4416,
-      "sha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79",
+      "bytes": 4713,
+      "sha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295",
       "source": "clipper/clipit-operator/references/media-qa.md",
-      "sourceSha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79"
+      "sourceSha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295"
     },
     "references/outcome-recipes.md": {
-      "bytes": 5639,
-      "sha256": "eb1d5dfe7d90b7f4d8b57b284fd354f602e6ff86e2874f64dd46b3ce2666ac53",
+      "bytes": 6361,
+      "sha256": "d54c7fae97218853ad20ec0d5345dba9730f2e5cf62135dfb462fdf6382eb08c",
       "source": "clipper/clipit-operator/references/outcome-recipes.md",
-      "sourceSha256": "eb1d5dfe7d90b7f4d8b57b284fd354f602e6ff86e2874f64dd46b3ce2666ac53"
+      "sourceSha256": "d54c7fae97218853ad20ec0d5345dba9730f2e5cf62135dfb462fdf6382eb08c"
     },
     "references/time-and-state.md": {
       "bytes": 4425,
