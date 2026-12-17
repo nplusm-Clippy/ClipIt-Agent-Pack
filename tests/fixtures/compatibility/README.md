@@ -13,8 +13,12 @@ it does not establish a published remote installation or native plugin load.
 
 `agent-pack-2.0.0-baseline.json` records the untouched canonical Python scripts
 at Agent Pack main `4401cb3f0f7131d679c6999817abd4a626f91810`, including all 52
-executable entrypoints, and the existing 75 passing offline tests. It contains
-source metadata only. Keep it frozen when adding new adapter functionality.
+executable entrypoints, and the existing 75 passing offline tests. In Agent Pack
+`3.2.0`, the two media-generation entrypoints (`scripts/generate_broll.py` and
+`scripts/generate_thumbnail.py`) were intentionally updated to match the Meta Muse
+Video 2 and Meta Muse Image 2 REST schemas and their SHA256 digests were refreshed;
+the other 50 legacy entrypoints remain frozen. Keep it frozen when adding new
+adapter functionality.
 
 The generated `skills/` bundles have their own manifests recording the canonical
 source and output hashes. Regenerate them with

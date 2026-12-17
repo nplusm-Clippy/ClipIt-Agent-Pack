@@ -1,6 +1,6 @@
 {
   "schema": "clipit-capability-inventory.v1",
-  "packVersion": "3.1.1",
+  "packVersion": "3.2.0",
   "capabilityContract": "clipit-agent-capabilities.v1",
   "skillCount": 18,
   "pythonFileCount": 60,
@@ -11,7 +11,7 @@
       "id": "clipit-operator",
       "path": "clipper/clipit-operator",
       "category": "core",
-      "canonicalSha256": "470272f932b45cd0026e937f4db7a7bb0790aedc96a3d76bd7ee42d4c6fa8a46",
+      "canonicalSha256": "40956e22eaf9cd233dd7666719adfc328bc2c17b2dd51d66dd779d05cf9330ed",
       "nativeSkill": "clipit:clipit-operator",
       "portableSkill": "skills/clipit-operator",
       "includedScripts": [
@@ -151,7 +151,7 @@
       "id": "thumbnail-generation",
       "path": "clipper/thumbnail-generation",
       "category": "media-generation",
-      "canonicalSha256": "2b2118d4569bb380c2b22b30b70c4df33bb0f15172d37bfcb5ee2bbe1f3dceaa",
+      "canonicalSha256": "fec2b880645058631ef224694b7739a7ab82cefe08263155acbe60e5809aceb7",
       "nativeSkill": "clipit:thumbnail-generation",
       "portableSkill": "skills/thumbnail-generation",
       "includedScripts": [
@@ -166,7 +166,7 @@
       "id": "broll-generation",
       "path": "clipper/broll-generation",
       "category": "media-generation",
-      "canonicalSha256": "d71766e30cfb7e76f97a4a24fc30ec46707c35b77739ef6b8a150f070aad0215",
+      "canonicalSha256": "69069176de986f7e19549fade43e7baefeb9a81f50de1fbef4154eb5dd7e2396",
       "nativeSkill": "clipit:broll-generation",
       "portableSkill": "skills/broll-generation",
       "includedScripts": [
@@ -182,7 +182,7 @@
       "id": "scene-alter",
       "path": "clipper/scene-alter",
       "category": "media-generation",
-      "canonicalSha256": "9bde1c8337f665484a79ebb3d6839d90f179fad055492ea88c58fbf3bff4ea38",
+      "canonicalSha256": "2a9b7714b3b03e243de5ee3073dc4a6df8e3c666b26a3f1f4e83bbd9d0006cda",
       "nativeSkill": "clipit:scene-alter",
       "portableSkill": "skills/scene-alter",
       "includedScripts": [],
@@ -192,7 +192,7 @@
       "id": "audio-production",
       "path": "clipper/audio-production",
       "category": "media-generation",
-      "canonicalSha256": "ec65ce06677056f00cf91a987410d2b8d65f696fd99c78c1a9807ced8b8919b4",
+      "canonicalSha256": "8c33670aa404d98727c8520e9a7210aa598793e18923cffc7de5db1d33a6a274",
       "nativeSkill": "clipit:audio-production",
       "portableSkill": "skills/audio-production",
       "includedScripts": [],
@@ -856,7 +856,7 @@
     },
     {
       "path": "scripts/generate_broll.py",
-      "sha256": "fbe1273a7be6e244653027bb2ef24a33ab5896bcd001ec425f4bd57859a9d5f5",
+      "sha256": "5b36f93d7b455d130409c6523634ad28e3e40878dcbeebfb693293701cffef4a",
       "entrypoint": true,
       "arguments": [
         {
@@ -911,23 +911,7 @@
           ],
           "options": {
             "default": "\"single_image\"",
-            "choices": "[\"single_image\", \"start_end_frame\"]"
-          }
-        },
-        {
-          "flags": [
-            "--end-frame-description"
-          ],
-          "options": {
-            "help": "\"Required for start_end_frame mode: how the end frame differs\""
-          }
-        },
-        {
-          "flags": [
-            "--transition-description"
-          ],
-          "options": {
-            "help": "\"Optional: describes motion between start and end frames\""
+            "choices": "VALID_MODES"
           }
         },
         {
@@ -936,8 +920,8 @@
           ],
           "options": {
             "type": "int",
-            "default": "6",
-            "help": "\"Generated video duration in seconds (5-15)\""
+            "default": "5",
+            "help": "\"Generated video duration in seconds (4-30)\""
           }
         },
         {
@@ -945,17 +929,104 @@
             "--resolution"
           ],
           "options": {
-            "default": "\"768p\"",
-            "choices": "[\"480p\", \"768p\"]"
+            "default": "\"720p\"",
+            "choices": "[\"720p\"]",
+            "help": "\"Output resolution (all tiers render at 720p)\""
           }
         },
         {
           "flags": [
-            "--image-quality"
+            "--aspect-ratio"
           ],
           "options": {
-            "default": "\"high\"",
-            "choices": "[\"low\", \"medium\", \"high\", \"auto\"]"
+            "choices": "VALID_ASPECT_RATIOS",
+            "help": "\"Optional output aspect ratio\""
+          }
+        },
+        {
+          "flags": [
+            "--include-audio",
+            "--with-audio"
+          ],
+          "options": {
+            "dest": "\"include_audio\"",
+            "action": "\"store_true\"",
+            "help": "\"Include generated audio (no 2x multiplier; same per-second video rate as silent)\""
+          }
+        },
+        {
+          "flags": [
+            "--audio-sync-mode"
+          ],
+          "options": {
+            "default": "\"none\"",
+            "choices": "VALID_AUDIO_SYNC_MODES",
+            "help": "\"Audio sync mode (default: none; copy_exact requires reference_to_video + --include-audio + image & audio refs)\""
+          }
+        },
+        {
+          "flags": [
+            "--reference-image"
+          ],
+          "options": {
+            "action": "\"append\"",
+            "default": "[]",
+            "help": "\"Repeatable image reference (up to 20): asset ID, /objects/... or https:// URL, asset:<id>, pipeline:<id>[:start|:last], clip:<id>@<sec>, or JSON object\""
+          }
+        },
+        {
+          "flags": [
+            "--reference-audio"
+          ],
+          "options": {
+            "action": "\"append\"",
+            "default": "[]",
+            "help": "\"Repeatable audio reference (up to 5): asset ID, /objects/... or https:// URL, asset:<id>, generation:<id>, or JSON object\""
+          }
+        },
+        {
+          "flags": [
+            "--source-pipeline-id"
+          ],
+          "options": {
+            "help": "\"Required for continue_video: source B-Roll pipeline ID to extend\""
+          }
+        },
+        {
+          "flags": [
+            "--context-window-sec"
+          ],
+          "options": {
+            "type": "float",
+            "default": "None",
+            "help": "\"For continue_video: trailing seconds of source video fed as context (4-30, default 8; billed alongside new duration)\""
+          }
+        },
+        {
+          "flags": [
+            "--transition"
+          ],
+          "options": {
+            "default": "\"seamless\"",
+            "choices": "VALID_TRANSITIONS",
+            "help": "\"For continue_video: transition from the source tail (seamless or hard_cut)\""
+          }
+        },
+        {
+          "flags": [
+            "--stitch-with-source"
+          ],
+          "options": {
+            "action": "\"store_true\"",
+            "help": "\"For continue_video: stitch the continuation onto the source video\""
+          }
+        },
+        {
+          "flags": [
+            "--transition-description"
+          ],
+          "options": {
+            "help": "\"Optional motion or transition cue\""
           }
         },
         {
@@ -972,7 +1043,7 @@
         {
           "method": "POST",
           "pathExpression": "f\"/api/v1/clips/{args.clip_id}/broll/generate\"",
-          "line": 65
+          "line": 295
         }
       ],
       "retainedFallback": "Run this unchanged Python entrypoint with its existing CLI profile and arguments.",
@@ -1046,7 +1117,7 @@
     },
     {
       "path": "scripts/generate_thumbnail.py",
-      "sha256": "d5f185ba28ef038968da9ee7cfb882f1e0dcfec63f945e379f716309243b6e70",
+      "sha256": "a7b10494d17a9848e9a6bd514329073edaa6b445768592fbee2e7cc1ca8f08e6",
       "entrypoint": true,
       "arguments": [
         {
@@ -1072,7 +1143,8 @@
           ],
           "options": {
             "default": "\"16:9\"",
-            "choices": "[\"16:9\", \"9:16\", \"1:1\", \"4:5\", \"3:4\", \"3:2\", \"2:3\"]"
+            "type": "_parse_aspect_ratio",
+            "help": "\"Target aspect ratio formatted as W:H between 1:4 and 4:1 (default: 16:9)\""
           }
         },
         {
@@ -1081,7 +1153,26 @@
           ],
           "options": {
             "default": "\"2K\"",
-            "choices": "[\"2K\", \"4K\"]"
+            "choices": "[\"2K\", \"4K\"]",
+            "help": "\"Output tier (same flat rate)\""
+          }
+        },
+        {
+          "flags": [
+            "--width"
+          ],
+          "options": {
+            "type": "int",
+            "help": "\"Optional explicit output width in pixels (64-14142; requires --height)\""
+          }
+        },
+        {
+          "flags": [
+            "--height"
+          ],
+          "options": {
+            "type": "int",
+            "help": "\"Optional explicit output height in pixels (64-14142; requires --width)\""
           }
         },
         {
@@ -1089,7 +1180,8 @@
             "--quality"
           ],
           "options": {
-            "choices": "[\"low\", \"medium\", \"high\", \"auto\"]"
+            "choices": "[\"very_low\", \"low\", \"medium\", \"high\", \"auto\"]",
+            "help": "\"Deprecated; ignored because Meta Muse Image 2 uses a flat-rate single tier\""
           }
         },
         {
@@ -1108,7 +1200,7 @@
           ],
           "options": {
             "action": "\"store_true\"",
-            "help": "\"Wait for generation to complete\""
+            "help": "\"Wait for generation to finish\""
           }
         }
       ],
@@ -1116,7 +1208,7 @@
         {
           "method": "POST",
           "pathExpression": "\"/api/v1/thumbnails\"",
-          "line": 47
+          "line": 84
         }
       ],
       "retainedFallback": "Run this unchanged Python entrypoint with its existing CLI profile and arguments.",

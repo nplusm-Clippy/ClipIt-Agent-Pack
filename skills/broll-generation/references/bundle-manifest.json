@@ -1,10 +1,10 @@
 {
   "files": {
     "SKILL.md": {
-      "bytes": 8068,
-      "sha256": "aad40b3c07c532b69b5346188fef44774e51360b181e91d525ccb5fa4a01aa0e",
+      "bytes": 11415,
+      "sha256": "05d2286c861060cf5e545ff3343eee229f8975025c6364040186029afacffd8f",
       "source": "clipper/broll-generation/SKILL.md",
-      "sourceSha256": "d71766e30cfb7e76f97a4a24fc30ec46707c35b77739ef6b8a150f070aad0215"
+      "sourceSha256": "69069176de986f7e19549fade43e7baefeb9a81f50de1fbef4154eb5dd7e2396"
     },
     "references/LICENSE": {
       "bytes": 1070,
@@ -13,16 +13,16 @@
       "sourceSha256": "a00eea21662d372283a93a67cd2268c293691523f71e66cbef61f15e4cd57ef3"
     },
     "references/clipit-operator--media-prompting.md": {
-      "bytes": 8621,
-      "sha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb",
+      "bytes": 11477,
+      "sha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4",
       "source": "clipper/clipit-operator/references/media-prompting.md",
-      "sourceSha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb"
+      "sourceSha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4"
     },
     "references/clipit-operator--media-qa.md": {
-      "bytes": 4416,
-      "sha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79",
+      "bytes": 4713,
+      "sha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295",
       "source": "clipper/clipit-operator/references/media-qa.md",
-      "sourceSha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79"
+      "sourceSha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295"
     },
     "requirements.txt": {
       "bytes": 38,
@@ -37,10 +37,10 @@
       "sourceSha256": "7da1ad4bcf43467171c833821b96ad9c70792ef5f1d0f06e9447e73bdfdb8a5f"
     },
     "scripts/generate_broll.py": {
-      "bytes": 3404,
-      "sha256": "fbe1273a7be6e244653027bb2ef24a33ab5896bcd001ec425f4bd57859a9d5f5",
+      "bytes": 14061,
+      "sha256": "5b36f93d7b455d130409c6523634ad28e3e40878dcbeebfb693293701cffef4a",
       "source": "scripts/generate_broll.py",
-      "sourceSha256": "fbe1273a7be6e244653027bb2ef24a33ab5896bcd001ec425f4bd57859a9d5f5"
+      "sourceSha256": "5b36f93d7b455d130409c6523634ad28e3e40878dcbeebfb693293701cffef4a"
     },
     "scripts/plan_broll.py": {
       "bytes": 1149,

@@ -25,16 +25,16 @@
       "sourceSha256": "b2bdc4f174329aa2d5d9e99045c3892db3f7d890796733be4ef135c78c34212a"
     },
     "references/clipit-operator--media-prompting.md": {
-      "bytes": 8621,
-      "sha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb",
+      "bytes": 11477,
+      "sha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4",
       "source": "clipper/clipit-operator/references/media-prompting.md",
-      "sourceSha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb"
+      "sourceSha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4"
     },
     "references/clipit-operator--media-qa.md": {
-      "bytes": 4416,
-      "sha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79",
+      "bytes": 4713,
+      "sha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295",
       "source": "clipper/clipit-operator/references/media-qa.md",
-      "sourceSha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79"
+      "sourceSha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295"
     },
     "references/clipit-operator--time-and-state.md": {
       "bytes": 4425,

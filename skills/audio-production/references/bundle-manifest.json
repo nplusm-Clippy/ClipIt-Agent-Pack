@@ -1,10 +1,10 @@
 {
   "files": {
     "SKILL.md": {
-      "bytes": 3994,
-      "sha256": "171a57c5d7abd742a6eab09e154fa5ea90f72491980819ba45511cd591eeb436",
+      "bytes": 4451,
+      "sha256": "de14408f46e3f12552a246135dbbc430296c3d7b44bd583e223e1f6bd098a7da",
       "source": "clipper/audio-production/SKILL.md",
-      "sourceSha256": "ec65ce06677056f00cf91a987410d2b8d65f696fd99c78c1a9807ced8b8919b4"
+      "sourceSha256": "8c33670aa404d98727c8520e9a7210aa598793e18923cffc7de5db1d33a6a274"
     },
     "references/LICENSE": {
       "bytes": 1070,
@@ -13,22 +13,22 @@
       "sourceSha256": "a00eea21662d372283a93a67cd2268c293691523f71e66cbef61f15e4cd57ef3"
     },
     "references/audio-workflow.md": {
-      "bytes": 3230,
-      "sha256": "8e814ee4076b083031cd7e6a64bb2406426b5f11a0018b2494cdf6fe75d64852",
+      "bytes": 3631,
+      "sha256": "45f9292d5ca26563779c677d38cec9d9b7bbc0168843ae2c861cf0cfdf71a5b2",
       "source": "clipper/audio-production/references/audio-workflow.md",
-      "sourceSha256": "8e814ee4076b083031cd7e6a64bb2406426b5f11a0018b2494cdf6fe75d64852"
+      "sourceSha256": "45f9292d5ca26563779c677d38cec9d9b7bbc0168843ae2c861cf0cfdf71a5b2"
     },
     "references/clipit-operator--media-prompting.md": {
-      "bytes": 8621,
-      "sha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb",
+      "bytes": 11477,
+      "sha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4",
       "source": "clipper/clipit-operator/references/media-prompting.md",
-      "sourceSha256": "ae26780eff3cea978222e3bf4e620321dd272ae02c17f9a216fa5ca69efba4eb"
+      "sourceSha256": "b958c061131bc8124927b12370c221c0e681cb9165aba74991753869462037e4"
     },
     "references/clipit-operator--media-qa.md": {
-      "bytes": 4416,
-      "sha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79",
+      "bytes": 4713,
+      "sha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295",
       "source": "clipper/clipit-operator/references/media-qa.md",
-      "sourceSha256": "66b139a5bf50e9b0229eee0d468032f33bf10778e760f5555e2dd441fac82c79"
+      "sourceSha256": "270381d7a506e5ca163d62fe06cda8c248211d83e6f611c672d349ae0e352295"
     },
     "references/clipit-operator--time-and-state.md": {
       "bytes": 4425,

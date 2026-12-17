@@ -1,6 +1,6 @@
 {
   "format": "clipit-portable-skills.v1",
-  "packVersion": "3.1.1",
+  "packVersion": "3.2.0",
   "skills": [
     {
       "bytes": 30218,
@@ -11,26 +11,26 @@
       "sourcePath": "clipper/account-insights"
     },
     {
-      "bytes": 28007,
+      "bytes": 32019,
       "fileCount": 8,
       "id": "audio-production",
-      "manifestSha256": "f233f9c1a0f795d2d97dc4c2ab5a01b4208770631dce5e730e486badd9c501eb",
+      "manifestSha256": "0f87a5caf1876205e05e889baf9a0986d3209b9e1776232be06d6256cdd783d3",
       "path": "audio-production",
       "sourcePath": "clipper/audio-production"
     },
     {
-      "bytes": 34330,
+      "bytes": 37484,
       "fileCount": 9,
       "id": "blueprint-to-edit",
-      "manifestSha256": "d5839b3ec51527b3d6c6ef26645514e33b961c3ca3b5a354331423288ac1dbc4",
+      "manifestSha256": "f19af311bd3f6e8e8b2d5891e70eca67631776a9c966d80998e23c16b6b3ca18",
       "path": "blueprint-to-edit",
       "sourcePath": "clipper/blueprint-to-edit"
     },
     {
-      "bytes": 48305,
+      "bytes": 65465,
       "fileCount": 11,
       "id": "broll-generation",
-      "manifestSha256": "b39744131ad0d7b07443b4b27ff121c4bc983fa634758a0276310e035d84ec92",
+      "manifestSha256": "56157655dcc3f736d56a0f9760778e6094ad2cf3cecd420cfa44b7221b8a5945",
       "path": "broll-generation",
       "sourcePath": "clipper/broll-generation"
     },
@@ -43,18 +43,18 @@
       "sourcePath": "clipper/caption-generation"
     },
     {
-      "bytes": 88795,
+      "bytes": 91652,
       "fileCount": 21,
       "id": "clip-creation",
-      "manifestSha256": "c84e19a622d94bc6242e02668346163d6522cfbc2c7a421cbd400f8ea6789e51",
+      "manifestSha256": "30bdd4d5842b25e5df6ce6fc3772ffa3498c7104a066913a9ec8b66852fc02e3",
       "path": "clip-creation",
       "sourcePath": "clipper/clip-creation"
     },
     {
-      "bytes": 133114,
+      "bytes": 137111,
       "fileCount": 28,
       "id": "clipit-operator",
-      "manifestSha256": "51ac257711faa7dd2d8959fa73de763fd672f3acee2d8dcc4249e5402255b3cc",
+      "manifestSha256": "15360fdf1702658b5acb7c4cce10c85042b2ec596d9df02a7a6788e0f63c452b",
       "path": "clipit-operator",
       "sourcePath": "clipper/clipit-operator"
     },
@@ -67,18 +67,18 @@
       "sourcePath": "clipper/creator-style"
     },
     {
-      "bytes": 18689,
+      "bytes": 18986,
       "fileCount": 7,
       "id": "crop-reframing",
-      "manifestSha256": "2f9e87b3fc9b93b40f332fedb3d3a42d54d3f2fc3e828725edef5b838b7d54cb",
+      "manifestSha256": "65768642e7231f8e323c7faea8434cc411b90c81732c9c26d0287473ec3ddfca",
       "path": "crop-reframing",
       "sourcePath": "clipper/crop-reframing"
     },
     {
-      "bytes": 18172,
+      "bytes": 18469,
       "fileCount": 7,
       "id": "delivery-qa",
-      "manifestSha256": "4bf29606583a0c3b97028159edbbab0d00dc1f63a4e59c9089033994eca42e54",
+      "manifestSha256": "bd5076041ab6d9e0866718aceffda097c99e73deeadbeda140b2904fe9bc540a",
       "path": "delivery-qa",
       "sourcePath": "clipper/delivery-qa"
     },
@@ -107,10 +107,10 @@
       "sourcePath": "clipper/project-sequence-management"
     },
     {
-      "bytes": 27366,
+      "bytes": 31601,
       "fileCount": 8,
       "id": "scene-alter",
-      "manifestSha256": "77df4294f7f74c5944d8c75af08530e6436769e94eacc50296255fa20cea5697",
+      "manifestSha256": "0f96ce5ae0e8f00bbba4cafb2543547db23a7de7fee730f0063eac8f6bbd682d",
       "path": "scene-alter",
       "sourcePath": "clipper/scene-alter"
     },
@@ -123,18 +123,18 @@
       "sourcePath": "clipper/social-publishing"
     },
     {
-      "bytes": 40526,
+      "bytes": 45989,
       "fileCount": 10,
       "id": "thumbnail-generation",
-      "manifestSha256": "0f9d0b8042133edd00b1fc4ad16eb1de66c71738d421dede516394cd448cb04a",
+      "manifestSha256": "f98c1706b646f397c31f15dc5b71ec1debc78ebbbc26a5caee76c321ae7bb302",
       "path": "thumbnail-generation",
       "sourcePath": "clipper/thumbnail-generation"
     },
     {
-      "bytes": 27941,
+      "bytes": 30798,
       "fileCount": 8,
       "id": "timeline-editing",
-      "manifestSha256": "3731c623c5951f369b9d4d1e15526f07fde018bcf94d6f5c54db6b2e0f8bd4e3",
+      "manifestSha256": "1c839c845582265cca7548f51236c8b9c18f338cf9a55957fb1b9964d1d501a1",
       "path": "timeline-editing",
       "sourcePath": "clipper/timeline-editing"
     },
@@ -147,5 +147,5 @@
       "sourcePath": "clipper/video-management"
     }
   ],
-  "sourceManifestSha256": "80fc8abbef99f9da35a01812c3ff544688266c468f31e08a46e24b4096e816ba"
+  "sourceManifestSha256": "534a12cb7abfb3e9f1e13faa1b2dbb71913008b0882379890b88caa57505855e"
 }
